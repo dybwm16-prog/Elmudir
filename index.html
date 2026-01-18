@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>BREACH INTERFACE</title>
+
+<style>
+:root{
+  --g:#00ff7b;
+  --r:#ff0033;
+  --bg:#000;
+  --panel:#0a0a0a;
+  --bd:#1b1b1b;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--g);font-family:ui-monospace,monospace;overflow:hidden}
+.hidden{display:none}
+
+/* ----------- GLOBAL FX ----------- */
+.scanlines{
+  pointer-events:none; position:fixed; inset:0;
+  background:linear-gradient(to bottom, rgba(255,255,255,.03) 50%, rgba(0,0,0,.08) 50%);
+  background-size:100% 4px; mix-blend-mode:overlay;
+  animation:scan 6s linear infinite;
+}
+@keyframes scan{from{background-position:0 0}to{background-position:0 100%}}
+
+.glitch{
+  position:relative;
+  animation:glitch 0.4s steps(2,end) infinite;
+}
+@keyframes glitch{
+  0%{text-shadow:2px 0 var(--r), -2px 0 cyan}
+  50%{text-shadow:-2px 0 var(--r), 2px 0 cyan}
+  100%{text-shadow:2px 0 var(--r), -2px 0 cyan}
+}
+
+.shake{
+  animation:shake .25s linear infinite;
+}
+@keyframes shake{
+  0%{transform:translate(0)}
+  25%{transform:translate(2px,-2px)}
+  50%{transform:translate(-2px,2px)}
+  75%{transform:translate(2px,2px)}
+  100%{transform:translate(0)}
+}
+
+/* ----------- LOGIN ----------- */
+#login{
+  position:fixed; inset:0; background:#000;
+}
+.login-box{
+  position:absolute; top:14px; right:14px;
+  width:240px; background:var(--panel);
+  border:1px solid var(--bd); padding:14px;
+  box-shadow:0 0 40px rgba(0,255,123,.15);
+}
+.login-box h4{margin:0 0 10px;font-size:12px}
+.login-box input{
+  width:100%; margin-bottom:8px; padding:8px;
+  background:#000; border:1px solid var(--bd);
+  color:var(--g)
+}
+.login-box button{
+  width:100%; padding:8px;
+  background:#04150e; color:var(--g);
+  border:1px solid var(--g); cursor:pointer
+}
+.err{height:14px;font-size:11px;color:#ff6b6b}
+
+/* ----------- TRANSITION ----------- */
+#fx{
+  position:fixed; inset:0; background:#000;
+  display:flex; align-items:center; justify-content:center;
+  opacity:0; pointer-events:none;
+}
+#fx.active{opacity:1; pointer-events:auto}
+.fx-core{
+  text-align:center;
+}
+.bar{
+  width:60vw; height:3px; background:#102016; overflow:hidden;
+}
+.bar i{
+  display:block; height:100%; width:0%;
+  background:var(--g); animation:load .9s linear forwards;
+}
+@keyframes load{to{width:100%}}
+
+.flash{
+  position:fixed; inset:0; background:var(--r);
+  animation:flash .12s linear 3;
+}
+@keyframes flash{50%{opacity:.25}}
+
+/* ----------- APP ----------- */
+#app{position:fixed; inset:0; background:#020202}
+.top{
+  height:44px; border-bottom:1px solid var(--bd);
+  display:flex; justify-content:flex-end; align-items:center; padding:0 12px
+}
+.welcome{font-size:12px}
+.grid{
+  padding:12px; display:grid; gap:12px;
+  grid-template-columns:repeat(3,1fr)
+}
+.win{
+  background:var(--panel); border:1px solid var(--bd); min-height:160px
+}
+.wt{padding:6px 8px; border-bottom:1px solid var(--bd); font-size:11px}
+.wb{padding:8px; font-size:12px; white-space:pre-wrap; height:120px; overflow:auto}
+
+@media(max-width:900px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+
+<body>
+<div class="scanlines"></div>
+
+<!-- LOGIN -->
+<div id="login">
+  <div class="login-box">
+    <h4 class="glitch">SECURE NODE</h4>
+    <input id="u" placeholder="username">
+    <input id="p" type="password" placeholder="password">
+    <button onclick="login()">INIT ACCESS</button>
+    <div class="err" id="e"></div>
+  </div>
+</div>
+
+<!-- FX -->
+<div id="fx">
+  <div class="fx-core glitch shake">
+    <div>BREACHING FIREWALL</div>
+    <div class="bar"><i></i></div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app" class="hidden">
+  <div class="top">
+    <div class="welcome glitch" id="w"></div>
+  </div>
+  <div class="grid">
+    <div class="win"><div class="wt">TERMINAL</div><div class="wb" id="t"></div></div>
+    <div class="win"><div class="wt">NETWORK</div><div class="wb" id="n"></div></div>
+    <div class="win"><div class="wt">LOGS</div><div class="wb" id="l"></div></div>
+  </div>
+</div>
+
+<script>
+/* SABİT / FAKE */
+const USER="elmudir", PASS="syriam";
+
+function login(){
+  if(u.value===USER && p.value===PASS){
+    e.textContent="";
+    startFX(u.value);
+  } else {
+    e.textContent="ACCESS DENIED";
+  }
+}
+
+function startFX(name){
+  const fx=document.getElementById("fx");
+  fx.classList.add("active","shake");
+  document.body.classList.add("shake");
+  // kırmızı flash
+  for(let i=0;i<3;i++){
+    const f=document.createElement("div");
+    f.className="flash";
+    document.body.appendChild(f);
+    setTimeout(()=>f.remove(),150);
+  }
+  setTimeout(()=>{
+    document.body.classList.remove("shake");
+    fx.classList.remove("active","shake");
+    document.getElementById("login").classList.add("hidden");
+    document.getElementById("app").classList.remove("hidden");
+    w.textContent="WELCOME "+name.toUpperCase();
+    startUI();
+  },900);
+}
+
+const TL=[
+ "Initializing kernel...",
+ "Injecting modules...",
+ "Handshake OK",
+ "Session: SIMULATION",
+ "No data transmitted",
+ "Ready."
+];
+function type(el, arr){
+  let i=0,j=0;
+  const it=setInterval(()=>{
+    if(i>=arr.length){clearInterval(it);return}
+    el.textContent+=arr[i][j]||"";
+    j++;
+    if(j>arr[i].length){el.textContent+="\n"; i++; j=0}
+    el.scrollTop=el.scrollHeight;
+  },18);
+}
+function startUI(){
+  type(t,TL);
+  n.textContent="NODE 192.168.0.1\nLATENCY 21ms\nTUNNEL ACTIVE";
+  l.textContent="[OK] UI LOADED\n[WARN] DEMO MODE";
+}
+</script>
+</body>
+  </html>
